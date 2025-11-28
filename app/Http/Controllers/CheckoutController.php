@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Http\Requests\CheckoutRequest;
 
 class CheckoutController extends Controller
 {
@@ -17,13 +18,8 @@ class CheckoutController extends Controller
         return view('client.checkout.checkout', compact('cart'));
     }
 
-    public function store(Request $request)
+    public function store(CheckoutRequest $request)
     {
-        $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'address' => 'required|string',
-        ]);
-
         $cart = session()->get('cart', []);
         if (empty($cart)) {
             return redirect()->route('client.stores.index')->with('error', 'السلة فارغة');

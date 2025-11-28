@@ -1,14 +1,14 @@
 <x-layout>
-    <x-slot name="heading">جميع الكاتقوري في: {{ $store->name }}</x-slot>
+    <x-slot name="heading">All Categories in: {{ $store->name }}</x-slot>
 
     <a href="{{ route('categories.create', ['store' => $store->id]) }}">
-        إضافة كاتقوري جديد
+        Add New Category
     </a>
 
     <br><br>
 
     @if ($categories->isEmpty())
-        <p>لا يوجد كاتقوري حالياً.</p>
+        <p>No categories yet.</p>
     @else
         <ul>
             @foreach ($categories as $category)
@@ -17,15 +17,16 @@
                         style="display:inline-block;padding:8px 12px;background:#007BFF;color:white;border-radius:4px;text-decoration:none;">{{ $category->name }}</a>
 
                     <a href="{{ route('categories.edit', ['store' => $store->id, 'category' => $category->id]) }}"
-                        style="padding:4px 8px;background:#FFC107;color:#111;border-radius:4px;text-decoration:none;">تعديل</a>
+                        style="padding:4px 8px;background:#FFC107;color:#111;border-radius:4px;text-decoration:none;">Edit</a>
 
                     <form
                         action="{{ route('categories.destroy', ['store' => $store->id, 'category' => $category->id]) }}"
-                        method="POST" onsubmit="return confirm('هل أنت متأكد من حذف القسم؟');" style="display:inline;">
+                        method="POST" onsubmit="return confirm('Are you sure you want to delete this category?');"
+                        style="display:inline;">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
-                            style="padding:4px 8px;background:#E53935;color:#fff;border:none;border-radius:4px;">حذف</button>
+                            style="padding:4px 8px;background:#E53935;color:#fff;border:none;border-radius:4px;">Delete</button>
                     </form>
                 </li>
                 <li style="margin-bottom:8px;display:flex;gap:8px;align-items:center;">
@@ -35,15 +36,16 @@
                     </a>
 
                     <a href="{{ route('categories.edit', ['store' => $store->id, 'category' => $category->id]) }}"
-                        style="padding:6px 10px;background:#FFC107;color:#111;border-radius:5px;text-decoration:none;">تعديل</a>
+                        style="padding:6px 10px;background:#FFC107;color:#111;border-radius:5px;text-decoration:none;">Edit</a>
 
                     <form
                         action="{{ route('categories.destroy', ['store' => $store->id, 'category' => $category->id]) }}"
-                        method="POST" onsubmit="return confirm('هل أنت متأكد من حذف القسم؟');" style="display:inline;">
+                        method="POST" onsubmit="return confirm('Are you sure you want to delete this category?');"
+                        style="display:inline;">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
-                            style="padding:6px 10px;background:#E53935;color:#fff;border:none;border-radius:5px;">حذف</button>
+                            style="padding:6px 10px;background:#E53935;color:#fff;border:none;border-radius:5px;">Delete</button>
                     </form>
                 </li>
             @endforeach

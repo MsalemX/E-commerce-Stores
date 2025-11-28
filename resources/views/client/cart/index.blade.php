@@ -1,21 +1,21 @@
 <x-layout>
-    <x-slot name="heading">السلة</x-slot>
+    <x-slot name="heading">Cart</x-slot>
 
     @if (session('success'))
         <p>{{ session('success') }}</p>
     @endif
 
     @if (empty($cart))
-        <p>السلة فارغة.</p>
+        <p>Your cart is empty.</p>
     @else
         <table>
             <thead>
                 <tr>
-                    <th>المنتج</th>
-                    <th>الكمية</th>
-                    <th>السعر</th>
-                    <th>المجموع</th>
-                    <th>إجراء</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -31,13 +31,13 @@
                             <form method="POST" action="{{ route('client.cart.remove') }}">
                                 @csrf
                                 <input type="hidden" name="product_id" value="{{ $item['id'] }}">
-                                <button type="submit">إزالة</button>
+                                <button type="submit">Remove</button>
                             </form>
                         </td>
                     </tr>
                 @endforeach
                 <tr>
-                    <td colspan="3"><strong>المجموع الكلي</strong></td>
+                    <td colspan="3"><strong>Grand Total</strong></td>
                     <td colspan="2"><strong>{{ $grand }}</strong></td>
                 </tr>
             </tbody>
@@ -45,13 +45,13 @@
 
         <br>
         @auth
-            <a href="{{ route('checkout.show') }}">إتمام الشراء</a>
+            <a href="{{ route('checkout.show') }}">Checkout</a>
         @else
-            <a href="{{ route('login') }}">سجل دخول لإتمام الشراء</a>
+            <a href="{{ route('login') }}">Login to checkout</a>
         @endauth
     @endif
 
     <br><br>
-    <a href="{{ route('client.stores.index') }}">العودة للمتاجر</a>
+    <a href="{{ route('client.stores.index') }}">Back to stores</a>
 
 </x-layout>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
+use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\ProductRequest;
 
 class ProductController extends Controller
 {
@@ -12,19 +14,18 @@ class ProductController extends Controller
     return view('dashboard.products.create', compact('category'));
 }
 
-public function store(Request $request, $categoryId) {
-    $request->validate([
-        'name' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'price' => 'required|numeric',
-    ]);
-
+public function store(ProductRequest $request, $categoryId) {
     $category = Category::findOrFail($categoryId);
-    $category->products()->create([
+    $data = [
         'name' => $request->name,
         'description' => $request->description,
         'price' => $request->price,
-    ]);
+    ];
+    if ($request->hasFile('image')) {
+        $data['image'] = $request->file('image')->store('products', 'public');
+    }
+
+    $category->products()->create($data);
 
     return redirect()->route('products.index', $categoryId)->with('success', 'Product added successfully');
 }
@@ -48,16 +49,18 @@ public function show($productId) {
         return view('dashboard.products.edit', compact('category','product'));
     }
 
-    public function update(Request $request, $categoryId, $productId)
+    public function update(ProductRequest $request, $categoryId, $productId)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric',
-            'description' => 'nullable|string',
-        ]);
         $category = Category::findOrFail($categoryId);
         $product = $category->products()->findOrFail($productId);
-        $product->update($request->only(['name','price','description']));
+        $data = $request->only(['name','price','description']);
+        if ($request->hasFile('image')) {
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $data['image'] = $request->file('image')->store('products', 'public');
+        }
+        $product->update($data);
         return redirect()->route('products.index', ['category' => $category->id])->with('success','Product updated successfully');
     }
 
@@ -65,6 +68,9 @@ public function show($productId) {
     {
         $category = Category::findOrFail($categoryId);
         $product = $category->products()->findOrFail($productId);
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
         $product->delete();
         return redirect()->route('products.index', ['category' => $category->id])->with('success','Product deleted successfully');
     }

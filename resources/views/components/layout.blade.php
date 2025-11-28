@@ -19,6 +19,7 @@
             color: #fff;
             padding: 15px 20px;
             text-align: center;
+            position: relative;
         }
 
         main {
@@ -82,8 +83,41 @@
 
 <body>
 
+    @php
+        $cart = session('cart', []);
+        $cartCount = 0;
+        foreach ($cart as $c) {
+            $cartCount += isset($c['quantity']) ? (int) $c['quantity'] : 1;
+        }
+    @endphp
+
     <header>
-        <h1>{{ $heading ?? 'متجري' }}</h1>
+        @auth
+            <form method="POST" action="{{ route('logout') }}"
+                style="position:absolute; left:20px; top:50%; transform:translateY(-50%);">
+                @csrf
+                <button type="submit"
+                    style="padding:6px 10px;background:#e11d48;border-radius:6px;color:#fff;border:none;cursor:pointer;">
+                    Logout
+                </button>
+            </form>
+        @endauth
+
+        {{-- Cart button in header (visible only on client pages) --}}
+        @unless (request()->is('owner/*'))
+            <a href="{{ route('client.cart.index') }}"
+                style="position:absolute; left:120px; top:50%; transform:translateY(-50%); padding:6px 10px;background:#06b6d4;border-radius:6px;color:#fff;border:none;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+                <span>Cart</span>
+                <span style="background:rgba(255,255,255,0.15);padding:2px 6px;border-radius:999px;font-size:0.85rem;">
+                    {{ $cartCount }}
+                </span>
+            </a>
+        @endunless
+
+        <h1 style="margin:0;font-size:1.4rem;">Infinity Buy</h1>
+        @if (!empty($heading))
+            <div style="font-size:0.95rem;opacity:0.95;margin-top:6px;">{{ $heading }}</div>
+        @endif
     </header>
 
     <main>

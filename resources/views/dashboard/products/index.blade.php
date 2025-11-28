@@ -1,37 +1,89 @@
 <x-layout>
-    <x-slot name="heading">جميع المنتجات في: {{ $category->name }}</x-slot>
+    <x-slot name="heading">All Products in: {{ $category->name }}</x-slot>
 
-    <a href="{{ route('products.create', ['category' => $category->id]) }}">أضف منتج جديد</a>
-
-    <br><br>
+    {{-- Add new product button --}}
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+        <a href="{{ route('products.create', ['category' => $category->id]) }}"
+            style="padding:8px 14px;background:#4CAF50;color:white;
+            text-decoration:none;border-radius:6px;">
+            Add New Product
+        </a>
+    </div>
 
     @if ($products->isEmpty())
-        <p>لا يوجد منتجات حالياً.</p>
+        <p>No products yet.</p>
     @else
-        <ul>
+        {{-- شبكة البطاقات --}}
+        <div
+            style="
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+            gap:20px;
+            margin-bottom:30px;
+        ">
+
             @foreach ($products as $product)
-                <li style="margin-bottom:8px;display:flex;gap:8px;align-items:center;">
-                    <a href="{{ route('products.edit', ['category' => $category->id, 'product' => $product->id]) }}"
-                        style="flex:1;display:block;padding:10px 14px;background:#fff;border:1px solid #e7e6e3;border-radius:6px;text-decoration:none;color:inherit;">{{ $product->name }}
-                        - ${{ $product->price }}</a>
+                {{-- بطاقة المنتج --}}
+                <div
+                    style="background:white;border:1px solid #e0e0e0;border-radius:10px;
+                    overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
 
-                    <a href="{{ route('products.edit', ['category' => $category->id, 'product' => $product->id]) }}"
-                        style="padding:6px 10px;background:#FFC107;color:#111;border-radius:5px;text-decoration:none;">تعديل</a>
+                    {{-- product image (or placeholder) --}}
+                    <div
+                        style="height:160px;background:#f4f4f4;display:flex;
+                        justify-content:center;align-items:center;color:#aaa;">
+                        @if ($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="Product Image"
+                                style="width:100%;height:100%;object-fit:cover;">
+                        @else
+                            No image
+                        @endif
+                    </div>
 
-                    <form
-                        action="{{ route('products.destroy', ['category' => $category->id, 'product' => $product->id]) }}"
-                        method="POST" onsubmit="return confirm('هل أنت متأكد من حذف المنتج؟');" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit"
-                            style="padding:6px 10px;background:#E53935;color:#fff;border:none;border-radius:5px;">حذف</button>
-                    </form>
-                </li>
+                    {{-- product info --}}
+                    <div style="padding:14px;">
+
+                        <div style="font-size:1.1rem;font-weight:600;margin-bottom:6px;">
+                            {{ $product->name }}
+                        </div>
+
+                        <div style="color:#444;font-size:0.95rem;margin-bottom:12px;">
+                            ${{ number_format($product->price, 2) }}
+                        </div>
+
+                        {{-- action buttons --}}
+                        <div style="display:flex;gap:8px;margin-top:10px;">
+                            <a href="{{ route('products.edit', ['category' => $category->id, 'product' => $product->id]) }}"
+                                style="flex:1;text-align:center;padding:7px 0;border-radius:6px;
+                                background:#FFC107;color:#222;text-decoration:none;">
+                                Edit
+                            </a>
+
+                            <form
+                                action="{{ route('products.destroy', ['category' => $category->id, 'product' => $product->id]) }}"
+                                method="POST" onsubmit="return confirm('هل أنت متأكد من حذف المنتج؟');"
+                                style="flex:1;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                    style="width:100%;padding:7px 0;border:none;border-radius:6px;
+                                    background:#E53935;color:white;">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             @endforeach
-        </ul>
+
+        </div>
+
     @endif
 
-    <br>
-    <a href="{{ route('categories.index', ['store' => $category->store->id]) }}">العودة للكاتقوري</a>
+    {{-- العودة للكاتقوري --}}
+    <a href="{{ route('categories.index', ['store' => $category->store->id]) }}"
+        style="padding:8px 14px;background:#777;color:white;text-decoration:none;border-radius:6px;">
+        العودة للأقسام
+    </a>
 
 </x-layout>

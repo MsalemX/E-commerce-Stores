@@ -1,20 +1,59 @@
 <x-layout>
-    <x-slot name="heading">جميع المتاجر</x-slot>
+    <x-slot name="heading">All Stores</x-slot>
+
+    {{-- (تمت إزالة زر إضافة متجر للمستخدمين العاديين) --}}
 
     @if ($stores->isEmpty())
-        <p>لا يوجد متاجر حالياً.</p>
+        <p>No stores yet.</p>
     @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {{-- شبكة عرض المتاجر --}}
+        <div
+            style="
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+            gap:20px;
+            margin-bottom:30px;
+        ">
+
             @foreach ($stores as $store)
+                {{-- بطاقة المتجر --}}
                 <a href="{{ route('client.categories.index', ['store' => $store->id]) }}"
-                    style="display:block;padding:12px 16px;background:#fff;border:1px solid #e7e6e3;border-radius:8px;text-decoration:none;color:inherit;box-shadow:0 6px 18px rgba(0,0,0,0.04);">
-                    <div style="font-weight:600;font-size:1.05rem">{{ $store->name }}</div>
-                    @if ($store->description)
-                        <div style="color:#706f6c;font-size:0.9rem;margin-top:6px">{{ $store->description }}</div>
-                    @endif
+                    style="text-decoration:none;color:inherit;">
+                    <div
+                        style="background:white;border:1px solid #e0e0e0;border-radius:10px;
+                        overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.05);
+                        cursor:pointer; transition: transform 0.2s;">
+
+                        {{-- عند المرور بالفأرة --}}
+                        <div
+                            style="height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f5f5f5;">
+                            @if ($store->image)
+                                <img src="{{ asset('storage/' . $store->image) }}" alt="{{ $store->name }}"
+                                    style="width:100%;height:150px;object-fit:cover;display:block;">
+                            @else
+                                <div style="width:100%;text-align:center;color:#999;">Store image</div>
+                            @endif
+                        </div>
+
+                        <div style="padding:15px;">
+                            {{-- اسم المتجر --}}
+                            <div style="font-size:1.1rem;font-weight:600;margin-bottom:6px;">
+                                {{ $store->name }}
+                            </div>
+
+                            {{-- وصف المتجر إن وجد --}}
+                            @if ($store->description)
+                                <div style="color:#555;font-size:0.9rem;margin-bottom:10px;">
+                                    {{ $store->description }}
+                                </div>
+                            @endif
+                        </div>
+                    </div>
                 </a>
             @endforeach
+
         </div>
+
     @endif
 
 </x-layout>

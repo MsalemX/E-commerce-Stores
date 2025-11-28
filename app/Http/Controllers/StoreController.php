@@ -3,6 +3,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Store;
+use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\StoreRequest;
 
 class StoreController extends Controller
 {
@@ -19,13 +21,13 @@ class StoreController extends Controller
         return view('dashboard.stores.create');
     }
 
-    public function store(Request $request) {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-        ]);
+    public function store(StoreRequest $request) {
+        $data = $request->only(['name', 'description']);
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('stores', 'public');
+        }
 
-        Store::create($request->all());
+        Store::create($data);
 
         return redirect()->route('stores.index')->with('success', 'Store added successfully');
     }
@@ -36,15 +38,19 @@ class StoreController extends Controller
         return view('dashboard.stores.edit', compact('store'));
     }
 
-    public function update(Request $request, $id)
+    public function update(StoreRequest $request, $id)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
         $store = Store::findOrFail($id);
-        $store->update($request->only(['name','description']));
+        $data = $request->only(['name','description']);
+        if ($request->hasFile('image')) {
+            // delete old image if exists
+            if ($store->image) {
+                Storage::disk('public')->delete($store->image);
+            }
+            $data['image'] = $request->file('image')->store('stores', 'public');
+        }
+
+        $store->update($data);
 
         return redirect()->route('stores.index')->with('success', 'Store updated successfully');
     }
@@ -52,6 +58,10 @@ class StoreController extends Controller
     public function destroy($id)
     {
         $store = Store::findOrFail($id);
+        // delete stored image if present
+        if ($store->image) {
+            Storage::disk('public')->delete($store->image);
+        }
         // Optionally, you may want to delete related categories/products or prevent deletion if exist
         $store->delete();
         return redirect()->route('stores.index')->with('success', 'Store deleted successfully');

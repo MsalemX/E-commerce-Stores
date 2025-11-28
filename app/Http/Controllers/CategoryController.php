@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Store;
+use App\Http\Requests\CategoryRequest;
 
 class CategoryController extends Controller
 {
@@ -30,12 +31,8 @@ class CategoryController extends Controller
     /**
      * تخزين الكاتقوري الجديد
      */
-    public function store(Request $request, $storeId)
+    public function store(CategoryRequest $request, $storeId)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
         $store = Store::findOrFail($storeId);
 
         $store->categories()->create([
@@ -54,9 +51,8 @@ class CategoryController extends Controller
         return view('dashboard.categories.edit', compact('store','category'));
     }
 
-    public function update(Request $request, $storeId, $categoryId)
+    public function update(CategoryRequest $request, $storeId, $categoryId)
     {
-        $request->validate(['name' => 'required|string|max:255']);
         $store = Store::findOrFail($storeId);
         $category = $store->categories()->findOrFail($categoryId);
         $category->update($request->only('name'));
